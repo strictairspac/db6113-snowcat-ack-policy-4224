@@ -45,13 +45,24 @@ export async function evidencePage(config, user, route) {
   const options = el("select", {"aria-label": "选择已完成的批次", onchange: event => {
     location.hash = `evidence/${event.target.value}`;
   }}, runs.map(item => el("option", {value: item.id, selected: item.id === run.id}, `#${item.id} ${item.case_title}`)));
+  const metricLabels = ["整组严格答复", "整组策略答复", "已答复整组丢失"];
+  const metricSource = run.result.metrics || {};
+  const visibleMetricLabels = metricLabels.every(label => label in metricSource)
+    ? metricLabels
+    : Object.keys(metricSource);
   return el("div", {class: "page evidence"},
     pageHeading(config.modules[3], run.case_title, button),
     issue, options,
     el("section", {class: "feature evidence-summary"}, el("div", {}, el("h2", {}, "批次判定"), el("p", {}, run.result.summary)),
       el("details", {}, el("summary", {}, "证据摘要"), el("code", {}, run.digest))),
-    el("dl", {class: "metrics"}, Object.entries(run.result.metrics).map(([label, value]) =>
-      el("div", {}, el("dt", {}, label), el("dd", {}, cell(value))))),
+    el("dl", {class: "metrics"}, visibleMetricLabels.map(label =>
+      el("div", {}, el("dt", {}, label), el("dd", {}, cell(metricSource[label]))))),
+    ...(run.result.groups?.length ? [
+      section("整组答复与接管完整性", resultTable(run.result.groups, [
+        "组别", "凭条", "凭条数", "主机落盘齐全 ms", "严格答复 ms", "整组答复 ms",
+        "答复路径", "目标落盘 ms", "目标已落盘凭条", "接管状态", "恢复时缺失",
+      ])),
+    ] : []),
     section("业务结果明细", run.result.rows.length ? resultTable(run.result.rows) : empty("此批次无明细。")),
     section("复核签署", signing));
 }

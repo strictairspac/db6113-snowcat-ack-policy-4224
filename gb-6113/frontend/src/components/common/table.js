@@ -8,7 +8,10 @@ export function table(headings, rows, label) {
       el("tbody", {}, rows.map(row => el("tr", {}, row.map(value => el("td", {}, value instanceof Node ? value : cell(value))))))));
 }
 
-export function resultTable(records) {
-  const keys = [...new Set(records.flatMap(Object.keys))];
+export function resultTable(records, preferredKeys = null) {
+  const availableKeys = [...new Set(records.flatMap(Object.keys))];
+  const keys = preferredKeys
+    ? preferredKeys.filter(key => availableKeys.includes(key))
+    : availableKeys;
   return table(keys, records.map(record => keys.map(key => record[key])), "业务结果明细");
 }

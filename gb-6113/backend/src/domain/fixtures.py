@@ -28,3 +28,20 @@ FIXTURES = [
         "payload": {**BASE, "promotion": "山脚机房"},
     },
 ]
+
+GROUP_PAYLOAD = {
+    **BASE,
+    "writes": [
+        {**BASE["writes"][0], "fallback": True, "group": "SN-1124-G1"},
+        {**BASE["writes"][1], "group": "SN-1124-G1"},
+        {**BASE["writes"][2], "group": "SN-1124-G2"},
+        {**BASE["writes"][3], "group": "SN-1124-G2"},
+        {**BASE["writes"][4], "group": "SN-1124-G3"},
+    ],
+}
+FIXTURES.append({
+    "code": "SN-1124-GROUP",
+    "title": "改派雪道凭条成组生效",
+    "description": "迟到凭条不阻塞前面的顺序落盘；严格答复等待凑齐整组的备机，半组接管不生效。",
+    "payload": GROUP_PAYLOAD,
+})
